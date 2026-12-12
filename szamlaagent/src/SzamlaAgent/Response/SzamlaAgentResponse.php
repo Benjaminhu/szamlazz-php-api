@@ -140,7 +140,7 @@ class SzamlaAgentResponse {
         $response = $this->getResponse();
         $agent    = $this->getAgent();
 
-        if (empty($response) || $response === null) {
+        if (empty($response)) {
             throw new SzamlaAgentException(SzamlaAgentException::AGENT_RESPONSE_IS_EMPTY);
         }
 
@@ -180,7 +180,7 @@ class SzamlaAgentResponse {
         }
 
         if ($this->isFailed()) {
-            throw new SzamlaAgentException( SzamlaAgentException::AGENT_ERROR . ": [{$this->getErrorCode()}], {$this->getErrorMsg()}");
+            throw new SzamlaAgentException(SzamlaAgentException::AGENT_ERROR . ": [{$this->getErrorCode()}], {$this->getErrorMsg()}", $this->getExceptionCode());
         } else if ($this->isSuccess()) {
             $agent->writeLog("Agent hívás sikeresen befejeződött.", Log::LOG_LEVEL_DEBUG);
 
@@ -444,6 +444,19 @@ class SzamlaAgentResponse {
     }
 
     /**
+     * Visszaadja a dobott SzamlaAgentException kódját (getCode()).
+     *
+     * A válaszban kapott hibakód számként kerül a kivételbe (pl. 338),
+     * ha nem numerikus (pl. NAV adózó lekérdezés szöveges hibakódja), akkor 0.
+     *
+     * @return int
+     */
+    private function getExceptionCode() {
+        $errorCode = $this->getErrorCode();
+        return is_numeric($errorCode) ? (int)$errorCode : 0;
+    }
+
+    /**
      * Visszaadja a bizonylatszámot
      *
      * @return string
@@ -649,10 +662,10 @@ class SzamlaAgentResponse {
     private function buildResponseXmlData() {
         $response = $this->getResponse();
         if ($this->isTaxPayerXmlResponse()) {
-            $xmlData = new SimpleXMLExtended($response['body']);
+            $xmlData = new SimpleXMLExtended($response['body'], LIBXML_NOCDATA);
             $xmlData = SzamlaAgentUtil::removeNamespaces($xmlData);
         } else {
-            $xmlData = new \SimpleXMLElement($response['body']);
+            $xmlData = new \SimpleXMLElement($response['body'], LIBXML_NOCDATA);
             // Fejléc adatok hozzáadása
             $headers = $xmlData->addChild('headers');
             foreach ($response['headers'] as $key => $header) {
@@ -816,7 +829,7 @@ class SzamlaAgentResponse {
         return $this->previewFileName;
     }
 
-    public function setPreviewFileName(string $previewFileName) {
+    public function setPreviewFileName($previewFileName) {
         $this->previewFileName = $previewFileName;
     }
 

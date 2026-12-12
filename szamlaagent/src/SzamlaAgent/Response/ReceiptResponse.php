@@ -152,7 +152,7 @@ class ReceiptResponse {
         $response = new ReceiptResponse();
 
         if ($type == SzamlaAgentResponse::RESULT_AS_TEXT) {
-            $params = $xmlData = new \SimpleXMLElement(base64_decode($data['body']));
+            $params = $xmlData = new \SimpleXMLElement(base64_decode($data['body']), LIBXML_NOCDATA);
             $data = SzamlaAgentUtil::toArray($params);
         }
 
@@ -469,7 +469,7 @@ class ReceiptResponse {
         return $this->orderNumber;
     }
 
-    public function setOrderNumber(string $orderNumber) {
+    public function setOrderNumber($orderNumber) {
         $this->orderNumber = $orderNumber;
     }
 

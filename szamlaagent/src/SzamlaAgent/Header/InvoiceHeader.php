@@ -202,6 +202,15 @@ class InvoiceHeader extends DocumentHeader {
     protected $euVat = false;
 
     /**
+     * A bizonylat egyszerűsített számlaképpel készül-e.
+     * Ebben az esetben a tételek egyszerűsített formában jelennek meg a számlaképen.
+     * Szállítólevél és helyesbítő számla esetén nem használható.
+     *
+     * @var bool
+     */
+    protected $simpleItems = false;
+
+    /**
      * XML-ben kötelezően kitöltendő mezők
      *
      * @var array
@@ -281,6 +290,7 @@ class InvoiceHeader extends DocumentHeader {
                 case 'corrective':
                 case 'previewPdf':
                 case 'euVat':
+                case 'simpleItems':
                     SzamlaAgentUtil::checkBoolField($field, $value, $required, __CLASS__);
                     break;
                 case 'paymentMethod':
@@ -310,6 +320,19 @@ class InvoiceHeader extends DocumentHeader {
         $fields = get_object_vars($this);
         foreach ($fields as $field => $value) {
             $this->checkField($field, $value);
+        }
+    }
+
+    /**
+     * Ellenőrizzük, hogy a bizonylat típusa engedi-e az egyszerűsített számlakép használatát
+     *
+     * Szállítólevél és helyesbítő számla esetén nem használható.
+     *
+     * @throws SzamlaAgentException
+     */
+    protected function checkSimpleItems() {
+        if ($this->isDeliveryNote() || $this->isCorrective()) {
+            throw new SzamlaAgentException(SzamlaAgentException::SIMPLE_ITEMS_NOT_ALLOWED);
         }
     }
 
@@ -375,6 +398,11 @@ class InvoiceHeader extends DocumentHeader {
             if (SzamlaAgentUtil::isNotBlank($this->getInvoiceTemplate()))         $data['szamlaSablon'] = $this->getInvoiceTemplate();
 
             if ($this->isPreviewPdf())                                            $data['elonezetpdf']  = $this->isPreviewPdf();
+
+            if ($this->isSimpleItems()) {
+                $this->checkSimpleItems();
+                $data['simpleItems'] = $this->isSimpleItems();
+            }
 
             $this->checkFields();
 
@@ -602,6 +630,7 @@ class InvoiceHeader extends DocumentHeader {
     /**
      * @return bool
      */
+    #[\Deprecated(message: "delete after 2027.02.15", since: "2.12.5")]
     public function isProfitVat() {
         return $this->profitVat;
     }
@@ -609,6 +638,7 @@ class InvoiceHeader extends DocumentHeader {
     /**
      * @param bool $profitVat
      */
+    #[\Deprecated(message: "delete after 2027.02.15", since: "2.12.5")]
     public function setProfitVat($profitVat) {
         $this->profitVat = $profitVat;
     }
@@ -730,6 +760,26 @@ class InvoiceHeader extends DocumentHeader {
      */
     public function setEuVat($euVat) {
         $this->euVat = $euVat;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isSimpleItems() {
+        return $this->simpleItems;
+    }
+
+    /**
+     * Beállítja, hogy a bizonylat egyszerűsített számlaképpel készüljön-e.
+     * Ebben az esetben a tételek egyszerűsített formában jelennek meg a számlaképen.
+     *
+     * Szállítólevél és helyesbítő számla esetén nem használható,
+     * ilyenkor a bizonylat elkészítése hibával áll le.
+     *
+     * @param bool $simpleItems
+     */
+    public function setSimpleItems($simpleItems) {
+        $this->simpleItems = $simpleItems;
     }
 
 }

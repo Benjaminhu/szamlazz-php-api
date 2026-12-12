@@ -28,7 +28,7 @@ class SzamlaAgent {
     /**
      * Számla Agent API aktuális verzió
      */
-    const API_VERSION = '2.12.3';
+    const API_VERSION = '2.12.7';
 
     /**
      * Számla Agent API url

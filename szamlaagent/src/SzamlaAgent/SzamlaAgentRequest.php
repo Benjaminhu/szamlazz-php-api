@@ -464,6 +464,7 @@ class SzamlaAgentRequest {
      * @throws \Exception
      */
     private function makeCurlCall() {
+        $ch = null;
         try {
             $agent = $this->getAgent();
             $cookieHandler = $agent->getCookieHandler();
@@ -585,15 +586,14 @@ class SzamlaAgentRequest {
                 $response['headers']['schema-type'] = $this->getXmlSchemaType();
                 $agent->writeLog("CURL adatok elküldése sikeresen befejeződött: " . print_r($msg, TRUE), Log::LOG_LEVEL_DEBUG);
             }
-            curl_close($ch);
-
-            // JSON mód esetén mentjük a session-höz tartozó cookie adatokat
             if ($cookieHandler->isHandleModeJson()) {
                 $cookieHandler->saveSessions();
             }
             return $response;
-        } catch (\Exception $e) {
-            throw $e;
+        } finally {
+            if (PHP_VERSION_ID < 80000 && is_resource($ch)) {
+                curl_close($ch);
+            }
         }
     }
 
@@ -869,7 +869,6 @@ class SzamlaAgentRequest {
     /**
      * Ellenőrzi, hogy az XML fájl menthető-e, ha nem, akkor törli.
      *
-     * @throws SzamlaAgentException
      */
     private function checkXmlFileSave() {
         if ($this->agent != null && ($this->agent->isNotXmlFileSave() || $this->agent->isNotRequestXmlFileSave())) {

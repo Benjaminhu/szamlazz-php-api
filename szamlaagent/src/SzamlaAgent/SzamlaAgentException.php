@@ -2,8 +2,6 @@
 
 namespace SzamlaAgent;
 
-use Exception;
-
 /**
  * Számla Agent egyedi kivételeket kezelő osztály
  *
@@ -39,15 +37,16 @@ class SzamlaAgentException extends \Exception {
     const CONNECTION_ERROR                       = 'Sikertelen kapcsolódás';
     const XML_FILE_SAVE_FAILED                   = 'XML fálj mentése sikertelen';
     const MISSING_CERTIFICATION_FILE             = 'A megadott certifikációs fájl nem létezik';
+    const SIMPLE_ITEMS_NOT_ALLOWED               = 'Egyszerűsített számlaképet szállítólevél és helyesbítő számla esetén nem lehet használni';
 
     /**
      * Számla Agent egyedi kivétel létrehozása
      *
      * @param string $message
      * @param int $code
-     * @param Exception|null $previous
+     * @param \Exception|null $previous
      */
-    public function __construct($message, $code = 0, Exception $previous = null) {
+    public function __construct($message, $code = 0, $previous = null) {
         parent::__construct($message, $code, $previous);
     }
 

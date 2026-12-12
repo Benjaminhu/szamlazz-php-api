@@ -79,6 +79,7 @@ class InvoiceItem extends Item {
     /**
      * @return float
      */
+    #[\Deprecated(message: "delete after 2027.02.15", since: "2.12.5")]
     public function getPriceGapVatBase() {
         return $this->priceGapVatBase;
     }
@@ -86,6 +87,7 @@ class InvoiceItem extends Item {
     /**
      * @param float $priceGapVatBase
      */
+    #[\Deprecated(message: "delete after 2027.02.15", since: "2.12.5")]
     public function setPriceGapVatBase($priceGapVatBase) {
         $this->priceGapVatBase = (float)$priceGapVatBase;
     }

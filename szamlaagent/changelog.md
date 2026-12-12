@@ -2,6 +2,48 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.12.7] - 2026.11.10
+### Fixed
+- the error code received in the Agent response (e.g. 338 for a duplicate receipt call id) is now also set as the code of the thrown SzamlaAgentException, so it can be checked with `$e->getCode()` instead of parsing the message; the message text is unchanged, non-numeric error codes (NAV taxpayer query) still result in code 0
+  - src/szamlaagent/Response/SzamlaAgentResponse.php
+    ````
+    try {
+        $result = $agent->generateReceipt($receipt);
+    } catch (\SzamlaAgent\SzamlaAgentException $e) {
+        if ($e->getCode() == 338) { /* duplicate call id */ }
+    }
+    ````
+
+## [2.12.6] - 2026.10.21
+### Fixed
+- CDATA sections in the response XML were dropped during parsing, so the error code and error message (hibakod, hibauzenet) were empty in the thrown SzamlaAgentException; responses are now parsed with LIBXML_NOCDATA
+  - src/szamlaagent/Response/ReceiptResponse.php
+  - src/szamlaagent/Response/SzamlaAgentResponse.php
+  - src/szamlaagent/SzamlaAgentUtil.php
+
+## [2.12.5] - 2026.10.05
+### Changed
+- getPriceGapVatBase and setPriceGapVatBase are deprecated and will be deleted after 2027.02.15
+  - src/szamlaagent/InvoiceItem.php
+- isProfitVat and setProfitVat are deprecated and will be deleted after 2027.02.15
+  - src/szamlaagent/InvoiceHeader.php
+
+## [2.12.4] - 2026.08.12
+### Added
+- added option: simple items (egyszerűsített számlakép) in the invoice header, default value is false
+  - src/szamlaagent/Header/InvoiceHeader.php
+  - src/szamlaagent/SzamlaAgentException.php
+  - examples/document/invoice/create_invoice_with_custom_data.php
+    ````
+    $invoice->getHeader()->setSimpleItems(true);
+    ````
+  - it cannot be used with delivery note and corrective invoice, in this case a SzamlaAgentException is thrown
+### Changed
+- the CURL connection is closed in a finally block, so it is closed on error too
+  - src/szamlaagent/SzamlaAgentRequest.php
+- curl_close is called only under PHP 8.0 (since PHP 8.0 it has no effect)
+  - src/szamlaagent/SzamlaAgentRequest.php
+
 ## [2.12.3] - 2026.05.20
 ### Fixed
 - external id bugfix

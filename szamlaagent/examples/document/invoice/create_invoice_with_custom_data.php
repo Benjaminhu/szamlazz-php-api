@@ -52,6 +52,8 @@ try {
     $header->setPreviewPdf(false);
     // A számla tartalmaz-e nem magyar áfát (ha tartalmaz, akkor a bizonylat adatai nem lesznek továbbítva a NAV Online Számla rendszere felé)
     $header->setEuVat(false);
+    // Egyszerűsített számlakép használata (szállítólevél és helyesbítő számla esetén nem használható)
+    $header->setSimpleItems(false);
 
     // Eladó létrehozása
     $seller = new Seller('OBER', '11111111-22222222-33333333');
